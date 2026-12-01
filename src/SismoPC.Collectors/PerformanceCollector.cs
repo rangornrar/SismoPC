@@ -17,6 +17,8 @@ public sealed class PerformanceCollector : IDisposable
     private readonly PerformanceCounter? _diskLatency;
     private readonly List<PerformanceCounter> _network = [];
     private readonly List<PerformanceCounter> _gpu3d = [];
+    private readonly List<PerformanceCounter> _gpuMemory = [];
+    private DateTimeOffset _lastGpuMemoryRefresh = DateTimeOffset.MinValue;
     private DateTimeOffset _lastGpuRefresh = DateTimeOffset.MinValue;
 
     public PerformanceCollector()
@@ -83,6 +85,9 @@ public sealed class PerformanceCollector : IDisposable
             values[MetricKind.GpuPercent] = gpu;
         }
 
+        if (ReadGpuMemory(now) is { } memory)
+            values[MetricKind.GpuMemoryUsedBytes] = memory;
+
         return values;
     }
 
@@ -118,6 +123,37 @@ public sealed class PerformanceCollector : IDisposable
         return _gpu3d.Count == 0 ? null : Math.Clamp(_gpu3d.Sum(c => Next(c) ?? 0), 0, 100);
     }
 
+    /// <summary>Usage dédié par adaptateur : évite le double comptage des allocations partagées entre processus.</summary>
+    private double? ReadGpuMemory(DateTimeOffset now)
+    {
+        if (now - _lastGpuMemoryRefresh > TimeSpan.FromMinutes(1))
+        {
+            _lastGpuMemoryRefresh = now;
+            foreach (var counter in _gpuMemory) counter.Dispose();
+            _gpuMemory.Clear();
+            try
+            {
+                if (PerformanceCounterCategory.Exists("GPU Adapter Memory"))
+                    foreach (var instance in new PerformanceCounterCategory("GPU Adapter Memory").GetInstanceNames())
+                        if (instance != "_Total" && TryCreate("GPU Adapter Memory", "Dedicated Usage", instance) is { } counter)
+                            _gpuMemory.Add(counter);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            {
+                foreach (var counter in _gpuMemory) counter.Dispose();
+                _gpuMemory.Clear();
+            }
+        }
+        if (_gpuMemory.Count == 0) return null;
+        double total = 0;
+        foreach (var counter in _gpuMemory)
+        {
+            if (Next(counter) is not { } value || !double.IsFinite(value) || value < 0) return null;
+            total += value;
+        }
+        return total;
+    }
+
     private static PerformanceCounter? TryCreate(string category, string counter, string instance)
     {
         try
@@ -143,7 +179,7 @@ public sealed class PerformanceCollector : IDisposable
         {
             return counter.NextValue();
         }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             return null;
         }
@@ -155,7 +191,7 @@ public sealed class PerformanceCollector : IDisposable
         _committed?.Dispose();
         _diskIdle?.Dispose();
         _diskLatency?.Dispose();
-        foreach (var c in _network.Concat(_gpu3d))
+        foreach (var c in _network.Concat(_gpu3d).Concat(_gpuMemory))
         {
             c.Dispose();
         }

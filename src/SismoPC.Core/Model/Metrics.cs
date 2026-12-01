@@ -22,6 +22,8 @@ public enum MetricKind
     NetworkBytesPerSecond = 6,
     CpuTemperatureC = 7,
     GpuTemperatureC = 8,
+    /// <summary>Mémoire GPU dédiée utilisée, en octets, cumulée sur les adaptateurs disponibles.</summary>
+    GpuMemoryUsedBytes = 9,
 }
 
 /// <summary>Consommation d'un programme sur un intervalle de collecte.</summary>

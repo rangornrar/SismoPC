@@ -27,6 +27,7 @@ public sealed partial class TrendsPage : Page
             ? "Évolution mois par mois : les premières valeurs apparaîtront après quelques jours de collecte."
             : $"Évolution mois par mois depuis {Trend.MonthLabel(first)} (premier mois de surveillance, en référence)"));
 
+        Root.Children.Add(UiKit.Text("Les valeurs au repos sont estimées par les minima horaires. GPU : température la plus élevée et mémoire dédiée cumulée sur les cartes détectées ; RAM partagée exclue.", "CaptionTextBlockStyle", secondary: true));
         var degraded = trends.Where(t => t.IsDegraded).ToList();
         if (degraded.Count > 0)
         {
@@ -76,7 +77,7 @@ public sealed partial class TrendsPage : Page
             var min = points.Min(p => p.Value);
             var max = points.Max(p => p.Value);
             var pad = Math.Max(1, (max - min) * 0.3);
-            var chart = new LineChart { Height = 80 };
+            var chart = new LineChart { Height = 120, Unit = trend.Unit };
             chart.SetData(points, points[0].At, points[^1].At, Math.Max(0, min - pad), max + pad, index);
             panel.Children.Add(chart);
         }

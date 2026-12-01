@@ -2,7 +2,7 @@
 
 **SismoPC enregistre en continu l'activité et la santé de ton PC Windows, repère les ralentissements et les anomalies, et explique en clair ce qui s'est passé.**
 
-> Projet en développement (préversion v0.4.1). Licence MIT.
+> Projet en développement (préversion v0.4.2). Licence MIT.
 
 ## Ce que fait SismoPC
 
@@ -16,6 +16,7 @@
 - **« Mon PC vient de ralentir »** : enregistrement du signalement et analyse des dix minutes précédentes, retrouvable ensuite.
 - **Rapports PDF et HTML** : aperçu, bilan de période ou d'incident ; noms du PC, programmes, configuration et identifiants exclus par défaut.
 - **Présence discrète** : icône près de l'horloge, accès au signalement et au bilan ; rappel hebdomadaire facultatif et désactivé par défaut.
+- **Suivi GPU** : température et mémoire dédiée utilisée dans l’accueil, la chronologie et les tendances ; mémoire affichée en Gio.
 - **Tout reste en local** : aucune donnée envoyée sur internet.
 
 ## Organisation du code

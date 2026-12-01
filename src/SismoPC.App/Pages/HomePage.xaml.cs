@@ -104,12 +104,12 @@ public sealed partial class HomePage : Page
 
         content.Children.Add(RecentCard());
         var metrics = new List<UIElement>();
-        foreach (var (metric, label, unit) in new[] { (MetricKind.CpuPercent,"Processeur","%"), (MetricKind.MemoryUsedPercent,"Mémoire utilisée","%"), (MetricKind.DiskActivePercent,"Disque actif","%"), (MetricKind.CpuTemperatureC,"Température CPU","°C") })
+        foreach (var (metric, label, unit) in new[] { (MetricKind.CpuPercent,"Processeur","%"), (MetricKind.MemoryUsedPercent,"Mémoire utilisée","%"), (MetricKind.DiskActivePercent,"Disque actif","%"), (MetricKind.CpuTemperatureC,"Température CPU","°C"), (MetricKind.GpuTemperatureC,"Température GPU","°C"), (MetricKind.GpuMemoryUsedBytes,"Mémoire GPU dédiée utilisée","Gio") })
         {
-            var value = _status is not null && _status.Metrics.TryGetValue(metric.ToString(), out var v) ? $"{v:0} {unit}" : "—";
+            var value = _status is not null && _status.Metrics.TryGetValue(metric.ToString(), out var v) ? metric == MetricKind.GpuMemoryUsedBytes ? $"{v / 1073741824d:0.00} {unit}" : $"{v:0} {unit}" : "—";
             metrics.Add(UiKit.Card(UiKit.Stack(6, UiKit.Text(label, "CaptionTextBlockStyle", secondary: true), UiKit.Text(value, "SubtitleTextBlockStyle"))));
         }
-        content.Children.Add(UiKit.Stack(10, UiKit.SectionTitle("En ce moment"), UiKit.Columns(Root.ActualWidth >= 720 ? 4 : 2, metrics, 12),
+        content.Children.Add(UiKit.Stack(10, UiKit.SectionTitle("En ce moment"), UiKit.Columns(Root.ActualWidth >= 720 ? 3 : 2, metrics, 12),
             UiKit.Text(_status is null ? "Mesures indisponibles ou périmées" : $"Dernier relevé : {_status.At.ToLocalTime():HH:mm:ss} · Mise à jour discrète toutes les 10 secondes", "CaptionTextBlockStyle", secondary: true)));
         var details = new HyperlinkButton { Content = "Comprendre le score et les limites de la surveillance", Padding = new Thickness(0) };
         details.Click += (_, _) => App.Window?.Navigate("settings");

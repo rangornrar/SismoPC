@@ -7,6 +7,9 @@ namespace SismoPC.Data.Tests;
 public sealed class SismoStoreTests : IDisposable
 {
     private static readonly DateTimeOffset T0 = new(2026, 11, 17, 14, 0, 0, TimeSpan.Zero);
+    private static readonly double[] GpuBytes = [1073741824d,2147483648d];
+    private static readonly double[] GpuTemperatures = [40,45];
+    private static readonly double[] GpuGibibytes = [1,1.5];
     private readonly string _path = Path.Combine(Path.GetTempPath(), $"sismopc-test-{Guid.NewGuid():N}.db");
     private readonly SismoStore _store;
 
@@ -288,4 +291,40 @@ public sealed class SismoStoreTests : IDisposable
         cpu.Peak.ShouldBe(72);
         cpu.Samples.ShouldBe(1);
     }
+    [Fact]
+    public void Historique_GPU_conserve_octets_et_tendances_convertissent_en_Gio()
+    {
+        void Write(DateTimeOffset at, double temperature, double gib)
+        {
+            _store.WriteSnapshot(new Snapshot(at, new Dictionary<MetricKind,double>
+            {
+                [MetricKind.GpuTemperatureC] = temperature,
+                [MetricKind.GpuMemoryUsedBytes] = gib * 1073741824d
+            }, []));
+        }
+        var first = new DateTimeOffset(2026,10,5,12,0,0,TimeSpan.Zero);
+        var second = first.AddMonths(1);
+        Write(first, 40, 1); Write(first.AddSeconds(5), 60, 2);
+        Write(second, 45, 1.5); Write(second.AddSeconds(5), 65, 3);
+        _store.Aggregate(first.AddMinutes(-1));
+        _store.ReadSeries(MetricKind.GpuMemoryUsedBytes,first,first.AddMinutes(1))
+            .Select(p=>p.Max).ShouldBe(GpuBytes);
+        var trends = _store.ReadTrends();
+        trends.Single(t=>t.Name=="Température GPU au repos").Months.Select(m=>m.Value)
+            .ShouldBe(GpuTemperatures);
+        var memory = trends.Single(t=>t.Unit=="Gio");
+        memory.Months.Select(m=>m.Value).ShouldBe(GpuGibibytes);
+        _store.Purge(second.AddDays(10), new RetentionPolicy());
+        _store.ReadSeries(MetricKind.GpuMemoryUsedBytes,first.AddMinutes(-1),first.AddMinutes(1))
+            .ShouldHaveSingleItem().Max.ShouldBe(2147483648d);
+    }
+
+    [Fact]
+    public void Tendances_GPU_sans_capteur_ne_fabriquent_pas_de_zero()
+    {
+        _store.WriteSnapshot(Snap(T0, 10)); _store.Aggregate(T0);
+        _store.ReadTrends().Single(t=>t.Name=="Température GPU au repos").Months.ShouldBeEmpty();
+        _store.ReadTrends().Single(t=>t.Unit=="Gio").Months.ShouldBeEmpty();
+    }
+
 }

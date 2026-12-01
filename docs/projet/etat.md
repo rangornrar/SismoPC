@@ -32,3 +32,11 @@ Canal existant : main et tags GitHub, préversions Windows x64. L'utilisateur a 
 Le retour utilisateur après installation montre un aperçu indisponible malgré WebView2 157 installé. La 0.4.0 utilisait le profil par défaut près de l'exécutable : ce chemin n'est pas accessible en écriture sous Program Files. La 0.4.1 crée explicitement le profil dans LocalAppData, distingue le refus d'accès, conserve un diagnostic minimal et permet de réessayer.
 
 Recette : paquet 0.4.1 séparé, base de recette en lecture seule, chemin du profil par défaut bloqué par un fichier du même nom. L'aperçu est chargé, le bouton PDF actif et l'export A4 réussi. Le profil a bien été créé dans `C:\Users\user\AppData\Local\SismoPC\WebView2\EBWebView`. Preuves dans `output/pdf-fix/`. Aucune modification de l'installation ou du service de production. La mise à jour de l'installation utilisateur reste à effectuer avec l'installeur corrigé.
+
+## Affichage GPU 0.4.2 — 1er décembre 2026
+
+Dépôt déplacé vers `H:\MesProjets\Applications\Windows\Systeme\sismopc\code`. La température GPU existante est ajoutée aux trois pages demandées, avec une nouvelle mesure de mémoire GPU dédiée utilisée (octets en base, Gio affichés). Collecte par adaptateur Windows, série temporelle et tendances mensuelles au repos ; les données non mesurées ne deviennent pas de faux zéros. L'accueil utilise deux rangées de trois indicateurs ; la chronologie adapte l'échelle de mémoire.
+
+Vérifications : 78 tests Core/Data réussis (55 + 23), lecture réelle d'environ 6 Gio et 40–41 °C sur ce poste, réception des deux mesures dans le statut IPC destiné à l'accueil. Les deux tests ajoutés couvrent conservation, agrégation, conversion en Gio et absence de données. Le collecteur et l'interface ont démarré sur une base et un canal séparés ; les données de production sont conservées.
+
+Le contrôle visuel automatique n'a pas pu démarrer : le moteur utilise encore l'ancien dossier de travail, inexistant, et échoue « Nom de répertoire non valide (os error 267) », y compris après réinitialisation et avec le second outil. Rendu des trois pages à recetter depuis un contexte ouvert sur le nouvel emplacement ; ne pas présenter cette version comme visuellement vérifiée. Preuves de collecte et jeu d'essai dans `output/gpu-0.4.2/`.

@@ -26,6 +26,8 @@ public sealed partial class TimelinePage : Page
         (MetricKind.MemoryUsedPercent, "Mémoire", "%", 0, 100),
         (MetricKind.DiskActivePercent, "Disque", "% actif", 0, 100),
         (MetricKind.CpuTemperatureC, "Température processeur", "°C", 0, 100),
+        (MetricKind.GpuTemperatureC, "Température GPU", "°C", 0, 100),
+        (MetricKind.GpuMemoryUsedBytes, "Mémoire GPU dédiée utilisée", "Gio", 0, 1),
     ];
 
     private readonly List<LineChart> _charts = [];
@@ -168,9 +170,9 @@ public sealed partial class TimelinePage : Page
         for (var i = 0; i < Rows.Length; i++)
         {
             var points = TimelineSeries.WithZeroGaps(data.Series[i].Select(p => new TimedValue(p.Timestamp, p.Max, p.Resolution)), from, _to)
-                .Select(p => new ChartPoint(p.At, p.Value, p.Resolution > TimeSpan.Zero)).ToList();
-            var max = Rows[i].Metric == MetricKind.CpuTemperatureC && points.Count > 0
-                ? Math.Max(Rows[i].Max, points.Max(p => p.Value) + 5)
+                .Select(p => new ChartPoint(p.At, Rows[i].Metric == MetricKind.GpuMemoryUsedBytes ? p.Value / 1073741824d : p.Value, p.Resolution > TimeSpan.Zero)).ToList();
+            var max = (Rows[i].Metric is MetricKind.CpuTemperatureC or MetricKind.GpuTemperatureC or MetricKind.GpuMemoryUsedBytes) && points.Count > 0
+                ? Math.Max(Rows[i].Max, points.Max(p => p.Value) * 1.1)
                 : Rows[i].Max;
             _charts[i].SetData(points, from, _to, Rows[i].Min, max, i, bands);
         }

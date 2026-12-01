@@ -514,12 +514,15 @@ public sealed class SismoStore : IDisposable
         FROM disk_health WHERE wear IS NOT NULL GROUP BY month ORDER BY month
         """);
 
-    /// <summary>Les quatre indicateurs de dégradation des spécifications.</summary>
+    /// <summary>Indicateurs de tendance, dont les températures et la mémoire GPU dédiée au repos.</summary>
     public IReadOnlyList<Trend> ReadTrends() =>
     [
         new Trend("Durée de démarrage", "s", ReadMonthlyBootSeconds()),
         new Trend("Mémoire au repos", "%", ReadMonthlyAtRest(MetricKind.MemoryUsedPercent)),
         new Trend("Température du processeur au repos", "°C", ReadMonthlyAtRest(MetricKind.CpuTemperatureC)),
+        new Trend("Température GPU au repos", "°C", ReadMonthlyAtRest(MetricKind.GpuTemperatureC)),
+        new Trend("Mémoire GPU dédiée utilisée au repos", "Gio", ReadMonthlyAtRest(MetricKind.GpuMemoryUsedBytes)
+            .Select(m => m with { Value = m.Value / 1073741824d }).ToList()),
         new Trend("Usure du SSD", "%", ReadMonthlySsdWear()),
     ];
 

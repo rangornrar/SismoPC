@@ -1,5 +1,11 @@
 # Changements
 
+## 0.4.2
+
+- Température GPU et mémoire GPU dédiée utilisée affichées dans l'accueil, la chronologie et les tendances.
+- Collecte de la mémoire dédiée par adaptateur Windows, conservée en octets et affichée en Gio ; absence de compteur distinguée d'une valeur nulle.
+- Échelle mémoire ajustée aux mesures dans la chronologie, unités dans les infobulles des tendances et conservation de l'historique après agrégation.
+
 ## 0.4.1
 
 - Profil WebView2 explicitement placé dans `%LocalAppData%\SismoPC\WebView2`, afin que l'aperçu et l'export PDF fonctionnent depuis un dossier d'installation protégé comme Program Files.
